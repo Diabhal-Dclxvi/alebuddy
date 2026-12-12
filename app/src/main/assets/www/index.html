@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14110d">
+<title>Alebuddy</title>
+<style>
+:root{
+  --bg:#14110d; --card:#221c15; --card2:#2c241b; --line:#3a3024;
+  --ink:#fbf3e6; --muted:#b9a88f; --amber:#f5a524; --amber2:#ffc95c;
+  --red:#ff4d4d; --green:#3ddc84; --blue:#5aa9ff; --wa:#25d366;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.35}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,transparent);padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;margin:0;flex:1;letter-spacing:.3px}
+header h1 span{color:var(--amber)}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;min-width:48px;height:48px;font-size:22px;padding:0 12px}
+main{padding:0 16px 120px;max-width:560px;margin:0 auto}
+.screen{display:none;animation:fade .18s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-size:26px;margin:6px 0 4px}
+h3{font-size:19px;margin:18px 0 8px;color:var(--amber2)}
+p.sub{color:var(--muted);margin:0 0 14px}
+.quip{background:var(--card);border:1px dashed var(--amber);border-radius:var(--r);padding:14px 16px;margin:6px 0 16px;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 14px;min-height:120px;color:var(--ink);text-align:left;font-size:19px;font-weight:700;display:flex;flex-direction:column;justify-content:space-between}
+.tile .em{font-size:36px}
+.tile small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:4px}
+.tile.big{grid-column:span 2;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.tile.red{background:#3a1414;border-color:#6b2222}
+.tile.green{background:#123222;border-color:#1f5a3a}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:18px;font-size:20px;font-weight:800;color:#1a1208;background:var(--amber);margin:10px 0;padding:12px 16px;text-decoration:none;text-align:center}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700}
+.btn.red{background:var(--red);color:#fff}
+.btn.green{background:var(--green);color:#062113}
+.btn.wa{background:var(--wa);color:#04210f}
+.btn.blue{background:var(--blue);color:#06182b}
+.btn.small{min-height:48px;font-size:16px;margin:6px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.homeaddr{font-size:26px;font-weight:800;line-height:1.25;word-break:break-word}
+label{display:block;font-size:15px;color:var(--muted);margin:12px 0 6px}
+input,textarea,select{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:18px;font-family:inherit}
+textarea{min-height:110px}
+.chk{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;font-size:18px}
+.chk input{width:30px;height:30px;flex:none;accent-color:var(--red);margin:0}
+.chk.hit{border-color:var(--red);background:#3a1414}
+.alarm{display:none;background:var(--red);color:#fff;border-radius:var(--r);padding:16px;margin:14px 0;font-weight:800;font-size:20px}
+.alarm.on{display:block;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 8px rgba(255,77,77,.25)}}
+.counter{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0}
+.counter .n{font-size:44px;font-weight:900;min-width:70px;text-align:center}
+.counter .lab{font-size:18px;font-weight:700}
+.counter .lab small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+.pm{width:60px;height:60px;border-radius:50%;border:0;font-size:30px;font-weight:900;background:var(--amber);color:#1a1208}
+.pm.minus{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.bar{height:14px;background:var(--card2);border-radius:10px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.bar i.warn{background:var(--amber)}.bar i.bad{background:var(--red)}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin:4px 4px 0 0;font-size:15px}
+.list .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+.list .item .t{flex:1}
+.list .item small{color:var(--muted);display:block}
+.x{background:none;border:0;color:var(--muted);font-size:22px;padding:4px 8px}
+.log{font-size:15px;color:var(--muted)}
+.log div{padding:6px 0;border-bottom:1px solid var(--line)}
+.banner{background:#3a2a0e;border:1px solid var(--amber);border-radius:16px;padding:12px 14px;margin:8px 0 14px;font-weight:700;display:none}
+.banner.on{display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0f0c09f2;border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;background:none;border:0;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-weight:600}
+.tabs button b{font-size:24px}
+.tabs button.on{color:var(--amber)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin:4px 0 14px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);padding:12px 6px;border-radius:12px;font-size:16px;font-weight:700}
+.seg button.on{background:var(--amber);color:#1a1208}
+.gate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.gate button{height:78px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:30px;font-weight:900}
+.gate button.done{background:var(--green);color:#062113;visibility:hidden}
+.timer{font-size:56px;font-weight:900;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#1a1208;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:.25s;z-index:20;width:max-content;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:flex-end}
+.modal.on{display:flex}
+.sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 16px 28px;width:100%;max-height:92vh;overflow:auto}
+.steps li{margin:8px 0}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.mascot{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:6px 0 12px}
+.mascot svg{width:86px;height:86px;flex:none;transition:transform .4s}
+.mascot .mood{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--amber2);font-weight:800}
+.mascot .say{font-size:18px;margin-top:2px}
+.wobble svg{animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.badge .bi{font-size:40px}
+.badge b{display:block;margin-top:4px}
+.badge small{color:var(--muted);font-size:13px;display:block;margin-top:4px}
+.badge.locked{opacity:.38;filter:grayscale(1)}
+.badgepop{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#000b}
+.badgepop.on{display:flex}
+.badgepop .inner{background:var(--card);border:2px solid var(--amber);border-radius:26px;padding:26px 22px;text-align:center;width:86%;max-width:380px;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.badgepop .bi{font-size:76px}
+.report{background:linear-gradient(160deg,#2c241b,#1b1611);border:1px solid var(--amber);border-radius:24px;padding:20px}
+.report .grade{font-size:64px;font-weight:900;color:var(--amber);line-height:1}
+.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chal input{font-size:24px;text-align:center;letter-spacing:2px;margin:8px 0}
+.chal .big{font-size:30px;font-weight:900;text-align:center;margin:10px 0;letter-spacing:3px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍺 <span>Ale</span>buddy</h1>
+  <button class="iconbtn" id="sosTop" aria-label="Emergency">🆘</button>
+  <button class="iconbtn" data-go="setup" aria-label="Settings">⚙️</button>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section class="screen on" id="s-home">
+  <div class="seg" id="modeSeg">
+    <button data-mode="me" class="on">Me 🍻</button>
+    <button data-mode="mate">Minding a mate 🫂</button>
+  </div>
+  <div class="banner" id="lastCallBanner"></div>
+  <div class="mascot" id="mascotHome"></div>
+  <div class="quip" id="quip">…</div>
+
+  <div id="homeMe">
+    <div class="grid">
+      <button class="tile big green" data-go="home"><span class="em">🏠</span><div>Get me home<small>Cab, directions, call someone</small></div></button>
+      <button class="tile" data-go="pace"><span class="em">💧</span><div>Pace &amp; water<small id="paceMini">0 drinks · 0 water</small></div></button>
+      <button class="tile" data-go="locks"><span class="em">🔒</span><div>Don't do it<small>Locks &amp; pause button</small></div></button>
+      <button class="tile" data-go="squad"><span class="em">📣</span><div>Squad<small>Check-ins on WhatsApp</small></div></button>
+      <button class="tile red" data-go="danger"><span class="em">🚑</span><div>Danger signs<small>Is someone in trouble?</small></div></button>
+      <button class="tile" data-go="badges"><span class="em">🏆</span><div>Badges<small id="badgeMini">0 earned</small></div></button>
+      <button class="tile big" data-go="report"><span class="em">🌅</span><div>Morning-after report<small>How bad was it? Let's find out.</small></div></button>
+    </div>
+  </div>
+
+  <div id="homeMate" style="display:none">
+    <div class="card">
+      <div class="muted">You're minding</div>
+      <div class="homeaddr" id="mateNameBig">your mate</div>
+      <div class="muted" id="mateSince"></div>
+    </div>
+    <div class="grid">
+      <button class="tile big red" data-go="danger"><span class="em">🚑</span><div>Check danger signs<small>Do this first if you're worried</small></div></button>
+      <button class="tile" data-go="mate"><span class="em">📝</span><div>Mate log<small>Water, sick, asleep, checks</small></div></button>
+      <button class="tile" data-go="home"><span class="em">🚕</span><div>Get them home<small>Their address &amp; cab</small></div></button>
+      <button class="tile" data-go="recovery"><span class="em">🛌</span><div>Recovery position<small>Step by step</small></div></button>
+      <button class="tile" data-go="squad"><span class="em">📣</span><div>Tell the squad<small>WhatsApp updates</small></div></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GET HOME ============ -->
+<section class="screen" id="s-home-route">
+  <h2 id="homeTitle">Get me home 🏠</h2>
+  <p class="sub" id="homeSub">Legend move. Bed is undefeated.</p>
+  <div class="card">
+    <div class="muted" id="addrLabel">Home is:</div>
+    <div class="homeaddr" id="homeAddrBig">Not set. Ask sober-you to fill it in ⚙️</div>
+  </div>
+  <h3>Book a ride</h3>
+  <div class="row">
+    <a class="btn blue small" id="rideUber" href="#">Uber</a>
+    <a class="btn blue small" id="rideOla" href="#">Ola</a>
+  </div>
+  <div class="row">
+    <a class="btn blue small" id="rideNY" href="#">Namma Yatri</a>
+    <a class="btn blue small" id="rideRapido" href="#">Rapido</a>
+  </div>
+  <a class="btn ghost small" id="rideMaps" href="#">🗺️ Directions in Google Maps</a>
+  <p class="muted" style="font-size:14px">Uber gets your address pre-filled. For the others, the address is copied, so just paste it.</p>
+
+  <h3>In the cab?</h3>
+  <label for="cabNo">Cab number / driver name (optional)</label>
+  <input id="cabNo" placeholder="KA 01 AB 1234">
+  <button class="btn wa" id="cabShare">📍 Send cab + my location to my buddy</button>
+
+  <h3>Call a human</h3>
+  <div id="callList"></div>
+  <hr>
+  <button class="btn green" id="homeSafeBtn">✅ I'm home safe! Tell everyone</button>
+</section>
+
+<!-- ============ PACE ============ -->
+<section class="screen" id="s-pace">
+  <h2>Pace &amp; water 💧</h2>
+  <div class="mascot" id="mascotPace"></div>
+  <p class="sub">Tap + every time. Sober-you set the limit. Drunk-you doesn't get a vote, because drunk-you once ordered a karaoke machine.</p>
+  <div class="counter"><div class="lab">🍺 Drinks<small id="limitTxt">Limit: –</small></div><button class="pm minus" data-c="drinks" data-d="-1">−</button><div class="n" id="nDrinks">0</div><button class="pm" data-c="drinks" data-d="1">+</button></div>
+  <div class="bar"><i id="drinkBar" style="width:0"></i></div>
+  <div class="counter"><div class="lab">💧 Water<small>Aim: 1 glass per drink</small></div><button class="pm minus" data-c="water" data-d="-1">−</button><div class="n" id="nWater">0</div><button class="pm" data-c="water" data-d="1">+</button></div>
+  <div class="counter"><div class="lab">🍟 Food<small>Eaten something proper?</small></div><button class="pm minus" data-c="food" data-d="-1">−</button><div class="n" id="nFood">0</div><button class="pm" data-c="food" data-d="1">+</button></div>
+  <div class="quip" id="paceQuip">Hydrate or die-drate.</div>
+  <h3>Nudges</h3>
+  <div class="row">
+    <button class="btn ghost small" data-remind="20">💧 Water nudge in 20m</button>
+    <button class="btn ghost small" data-remind="45">💧 In 45m</button>
+  </div>
+  <div class="log" id="paceLog"></div>
+  <button class="btn ghost small" data-go="report">🌅 See the morning-after report</button>
+</section>
+
+<!-- ============ LOCKS ============ -->
+<section class="screen" id="s-locks">
+  <h2>Don't do it 🔒</h2>
+  <p class="sub">Things sober-you banned for tonight. Tap one when the urge hits.</p>
+  <div id="lockList" class="grid"></div>
+  <h3>The vault</h3>
+  <p class="muted" style="font-size:15px">Write the message here instead. It'll be waiting for you in the morning. You can decide then, with coffee and a working brain.</p>
+  <div class="list" id="vaultList"></div>
+</section>
+
+<!-- lock pause screen -->
+<section class="screen" id="s-pause">
+  <h2 id="pauseTitle">Whoa there 🛑</h2>
+  <div class="quip" id="pauseQuip"></div>
+  <div class="timer" id="pauseTimer">5:00</div>
+  <p class="center muted">The urge usually passes before the timer does. So does the courage. Thank god.</p>
+  <label for="vaultText">Get it out of your system (goes to the vault, NOT to anyone):</label>
+  <textarea id="vaultText" placeholder="Dear ___, I just wanted to say…"></textarea>
+  <button class="btn" id="vaultSave">🔐 Lock it in the vault till morning</button>
+  <button class="btn ghost small" id="proveBtn">🧠 I'm fine, let me prove it</button>
+  <div id="gateBox" class="chal" style="display:none"></div>
+  <button class="btn ghost small" id="behaveBtn">↩ Fine. I'll behave.</button>
+</section>
+
+<!-- ============ SQUAD ============ -->
+<section class="screen" id="s-squad">
+  <h2>Squad 📣</h2>
+  <p class="sub">Each button opens WhatsApp with the message ready. You pick the chat and hit send.</p>
+  <button class="btn green" data-msg="home">🏠 I'm home safe</button>
+  <button class="btn wa" data-msg="loc">📍 Here's where I am</button>
+  <button class="btn wa" data-msg="check">🙋 Come check on me pls</button>
+  <button class="btn wa" data-msg="leaving">🚪 I'm leaving now, heading home</button>
+  <button class="btn wa" data-msg="roll">📋 Roll call: who's home?</button>
+  <a class="btn ghost small" id="openGroup" href="#" style="display:none">💬 Open our WhatsApp group</a>
+
+  <h3>Roll call board</h3>
+  <p class="muted" style="font-size:15px">Tick people off as they say they're home. The night isn't over until everyone's green.</p>
+  <div class="list" id="rollList"></div>
+  <div class="row"><input id="rollAdd" placeholder="Add a name"><button class="btn small" id="rollAddBtn" style="flex:0 0 90px">Add</button></div>
+
+  <h3>Text reminder</h3>
+  <div class="row">
+    <button class="btn ghost small" data-remind-home="30">⏰ "Text squad" in 30m</button>
+    <button class="btn ghost small" data-remind-home="60">⏰ In 60m</button>
+  </div>
+</section>
+
+<!-- ============ DANGER ============ -->
+<section class="screen" id="s-danger">
+  <h2>Danger signs 🚑</h2>
+  <p class="sub">No jokes on this screen. Tick anything you can see.</p>
+  <div class="alarm" id="dangerAlarm">⚠️ This could be alcohol poisoning. CALL AN AMBULANCE NOW. Don't wait for every sign.</div>
+  <div id="dangerList"></div>
+  <a class="btn red" href="tel:108">📞 Call 108 (Ambulance)</a>
+  <a class="btn red" href="tel:112">📞 Call 112 (Emergency)</a>
+  <div class="card">
+    <h3 style="margin-top:0">While you wait</h3>
+    <ul class="steps">
+      <li><b>Stay with them.</b> Don't leave them alone.</li>
+      <li>If they're drowsy or passed out, put them in the <b>recovery position</b> (on their side) so they can't choke.</li>
+      <li>Keep them warm with a jacket or blanket.</li>
+      <li>If they're awake and sick, keep them <b>sitting up</b>, leaning forward.</li>
+      <li>Tell the paramedics what they drank, if you know.</li>
+    </ul>
+    <h3>Don't</h3>
+    <ul class="steps">
+      <li>❌ Let them "sleep it off" alone. Alcohol levels can keep rising after the last drink.</li>
+      <li>❌ Give coffee, more alcohol, or make them throw up.</li>
+      <li>❌ Cold shower, or walking them around.</li>
+    </ul>
+  </div>
+  <button class="btn ghost" data-go="recovery">🛌 Show the recovery position</button>
+</section>
+
+<!-- ============ RECOVERY ============ -->
+<section class="screen" id="s-recovery">
+  <h2>Recovery position 🛌</h2>
+  <p class="sub">For someone who's breathing but won't wake up properly.</p>
+  <div class="card">
+    <ol class="steps">
+      <li>Kneel beside them. They're <b>on their back</b>.</li>
+      <li>Put the <b>arm nearest you</b> at a right angle to their body, elbow bent, palm up.</li>
+      <li>Bring their <b>far arm</b> across their chest and hold the back of that hand against their cheek nearest you.</li>
+      <li>With your other hand, pull up their <b>far knee</b> so the foot is flat on the floor.</li>
+      <li>Pull on that knee to <b>roll them towards you</b> onto their side.</li>
+      <li>Tilt the <b>head back</b> slightly and lift the chin to keep the airway open.</li>
+      <li><b>Check breathing</b> every couple of minutes until help arrives.</li>
+    </ol>
+    <p class="muted">Not breathing normally? Call 108/112 right away. The call handler will talk you through CPR.</p>
+  </div>
+  <a class="btn red" href="tel:108">📞 Call 108</a>
+</section>
+
+<!-- ============ MATE LOG ============ -->
+<section class="screen" id="s-mate">
+  <h2>Mate log 📝</h2>
+  <p class="sub">Tap what happens. If things go wrong, you'll have a timeline for the paramedics.</p>
+  <div class="grid">
+    <button class="tile" data-log="Had water 💧"><span class="em">💧</span>Had water</button>
+    <button class="tile" data-log="Ate something 🍟"><span class="em">🍟</span>Ate something</button>
+    <button class="tile" data-log="Threw up 🤮"><span class="em">🤮</span>Threw up</button>
+    <button class="tile" data-log="Another drink 🍺"><span class="em">🍺</span>Another drink</button>
+    <button class="tile" data-log="Fell asleep 😴"><span class="em">😴</span>Fell asleep</button>
+    <button class="tile green" data-log="Checked: responsive & breathing OK ✅"><span class="em">✅</span>Checked: OK</button>
+  </div>
+  <h3>Breathing checks</h3>
+  <p class="muted" style="font-size:15px">If they've gone to sleep, check on them regularly. Are they breathing normally? Can you rouse them?</p>
+  <div class="row">
+    <button class="btn ghost small" data-check="15">⏰ Check every 15m</button>
+    <button class="btn ghost small" id="stopChecks">Stop checks</button>
+  </div>
+  <div class="log" id="mateLog"></div>
+  <button class="btn ghost small" id="mateShare">📤 Share this log on WhatsApp</button>
+  <button class="btn ghost small" id="mateReset">🧹 Clear log</button>
+</section>
+
+<!-- ============ BADGES ============ -->
+<section class="screen" id="s-badges">
+  <h2>Badges 🏆</h2>
+  <p class="sub">Collect them all. Or at least the ones that don't involve vomit.</p>
+  <div class="badges" id="badgeGrid"></div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="screen" id="s-report">
+  <h2>Morning-after report 🌅</h2>
+  <p class="sub">The official record of last night. No appeals.</p>
+  <div class="report" id="reportCard"></div>
+  <button class="btn wa" id="reportShare">📤 Share my report with the squad</button>
+  <button class="btn ghost small" id="resetNight">🌅 New night: wipe the slate (and the shame)</button>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section class="screen" id="s-setup">
+  <h2>Sober setup ⚙️</h2>
+  <p class="sub">Fill this in <b>before</b> you go out. Future-you will be grateful.</p>
+  <label>Your name</label><input id="cfName" placeholder="Ankit">
+  <label>Home address (shown huge, sent to cabs)</label><textarea id="cfHome" placeholder="Flat, building, street, area, Bengaluru"></textarea>
+  <h3>Trusted people</h3>
+  <p class="muted" style="font-size:15px">They get your "come get me" calls and location. Use a 10-digit number and +91 gets added automatically.</p>
+  <div id="cfContacts"></div>
+  <button class="btn ghost small" id="cfAddContact">➕ Add a trusted person</button>
+  <label>WhatsApp group invite link (optional)</label><input id="cfGroup" placeholder="https://chat.whatsapp.com/…">
+  <h3>Tonight's rules</h3>
+  <div class="row">
+    <div><label>Drink limit</label><input id="cfLimit" type="number" min="0" inputmode="numeric" placeholder="4"></div>
+    <div><label>Last call time</label><input id="cfLastCall" type="time"></div>
+  </div>
+  <label>Locked people (one per line, e.g. "Ex", "Boss")</label><textarea id="cfLockedPeople" placeholder="Ex&#10;Boss"></textarea>
+  <label>Locked actions</label>
+  <div id="cfLockedActs"></div>
+  <hr>
+  <h3>Minding a mate</h3>
+  <label>Mate's name</label><input id="cfMateName" placeholder="Rahul">
+  <label>Mate's home address</label><textarea id="cfMateHome"></textarea>
+  <label>Mate's emergency contact (name, number)</label>
+  <div class="row"><input id="cfMateECName" placeholder="Name"><input id="cfMateECPhone" placeholder="Phone" inputmode="tel"></div>
+  <button class="btn" id="cfSave">💾 Save</button>
+  <p class="muted center" style="font-size:13px">Everything stays on this phone. Nothing is uploaded anywhere.</p>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-go="home-screen" class="on"><b>🏠</b>Home</button>
+  <button data-go="pace"><b>💧</b>Pace</button>
+  <button data-go="locks"><b>🔒</b>Locks</button>
+  <button data-go="squad"><b>📣</b>Squad</button>
+  <button data-go="danger"><b>🚑</b>Help</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="badgepop" id="badgePop"><div class="inner"><div class="muted" style="font-weight:800;letter-spacing:1px">🎉 BADGE UNLOCKED</div><div class="bi" id="bpIcon"></div><h2 id="bpName" style="margin:4px 0"></h2><p id="bpDesc" class="muted"></p><button class="btn" id="bpOk">Hell yeah</button></div></div>
+
+<div class="modal" id="sosModal"><div class="sheet">
+  <h2>🆘 Emergency</h2>
+  <a class="btn red" href="tel:108">📞 Ambulance: 108</a>
+  <a class="btn red" href="tel:112">📞 Emergency: 112</a>
+  <a class="btn red" href="tel:100">📞 Police: 100</a>
+  <div id="sosContacts"></div>
+  <button class="btn ghost" id="sosClose">Close</button>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NATIVE = window.AlebuddyNative || null;
+const LS='alebuddy.v1';
+const DEF={
+  mode:'me',
+  cfg:{name:'',home:'',contacts:[],group:'',limit:'',lastCall:'',lockedPeople:['Ex'],lockedActs:['Online shopping','Posting on social media','Work emails / messages'],
+       mateName:'',mateHome:'',mateECName:'',mateECPhone:''},
+  night:{drinks:0,water:0,food:0,log:[],started:null},
+  vault:[], roll:[], mate:{log:[],since:null}
+};
+let S;
+try{ S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||'{}')); S.cfg=Object.assign({},DEF.cfg,S.cfg||{}); S.night=Object.assign({},DEF.night,S.night||{}); S.mate=Object.assign({},DEF.mate,S.mate||{}); }
+catch(e){ S=JSON.parse(JSON.stringify(DEF)); }
+const save=()=>{ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){} };
+
+const ALL_ACTS=['Online shopping','Posting on social media','Work emails / messages','Booking flights / trips','Ordering more food at 3am','Quitting my job','Gambling / betting apps'];
+
+/* ---------- helpers ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
+function buzz(ms){ try{ NATIVE? NATIVE.vibrate(ms||40) : (navigator.vibrate&&navigator.vibrate(ms||40)) }catch(e){} }
+function now(){return new Date()}
+function hm(d){d=new Date(d);return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function phoneIntl(p){let d=String(p||'').replace(/[^\d+]/g,''); if(d.startsWith('+'))return d.slice(1); d=d.replace(/^0+/,''); if(d.length===10)return '91'+d; return d;}
+function openUrl(u){ if(NATIVE&&NATIVE.openUrl){NATIVE.openUrl(u)} else {window.location.href=u} }
+function wa(text,phone){ const base= phone? 'https://wa.me/'+phoneIntl(phone) : 'https://wa.me/'; openUrl(base+'?text='+encodeURIComponent(text)); }
+function copy(t){ try{ if(NATIVE&&NATIVE.copy){NATIVE.copy(t);return true} navigator.clipboard.writeText(t);return true }catch(e){return false} }
+function remind(id,mins,title,text,repeat){ if(NATIVE&&NATIVE.scheduleReminder){NATIVE.scheduleReminder(id,mins,title,text,!!repeat); toast('⏰ Nudge set for '+mins+' min')} else {setTimeout(()=>{buzz(400);alert(title+'\n'+text)},mins*60000); toast('⏰ Nudge set (keep the app open)')} }
+function cancelRemind(id){ if(NATIVE&&NATIVE.cancelReminder)NATIVE.cancelReminder(id) }
+function getLoc(){ return new Promise(res=>{ if(!navigator.geolocation)return res(null); navigator.geolocation.getCurrentPosition(p=>res(p.coords),()=>res(null),{enableHighAccuracy:true,timeout:9000,maximumAge:60000}) }) }
+function mapsLink(c){ return 'https://maps.google.com/?q='+c.latitude.toFixed(6)+','+c.longitude.toFixed(6) }
+function me(){ return S.cfg.name||'Your buddy' }
+function mateMode(){ return S.mode==='mate' }
+
+/* ---------- navigation ---------- */
+const MAP={'home-screen':'s-home',home:'s-home-route',pace:'s-pace',locks:'s-locks',squad:'s-squad',danger:'s-danger',recovery:'s-recovery',mate:'s-mate',setup:'s-setup',pause:'s-pause',badges:'s-badges',report:'s-report'};
+let hist=[];
+function go(k,push=true){
+  const id=MAP[k]||k; const cur=$('.screen.on');
+  if(cur&&cur.id===id)return;
+  if(push&&cur)hist.push(cur.id);
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',MAP[b.dataset.go]===id));
+  window.scrollTo(0,0); render(id);
+}
+window.alebuddyBack=function(){ if(hist.length){go(hist.pop(),false);return true} if(!$('#s-home').classList.contains('on')){go('home-screen',false);return true} return false; };
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){e.preventDefault();go(b.dataset.go)}});
+
+/* ---------- quips ---------- */
+const Q={
+  home:["I'm not saying you're drunk, but your shadow just asked for a lift home.",
+    "Your liver just filed a complaint with HR. HR is also drunk.",
+    "Why did the beer go to therapy? Too many issues on tap. Anyway. Water.",
+    "You dance like nobody's watching. Everybody's watching, mate. Everybody.",
+    "Your karaoke voice is not as good as the drinks are telling you.",
+    "Fun fact: the kebab is always a good idea. The ex is never a good idea.",
+    "Hold my beer. No, seriously, hold it. And drink some water.",
+    "What do you call someone who drinks water between beers? A bloody legend. Be one.",
+    "I'd tell you a joke about whiskey, but you'd only laugh after the fourth one.",
+    "You've got the confidence of a man who will be deleting photos tomorrow.",
+    "Why don't skeletons go out drinking? No body to go with. You have a body. Feed it.",
+    "Reminder: 'one last drink' has been a lie since the dawn of time."],
+  mate:["Designated adult mode. Look at you, being responsible. Weird flex, but okay.",
+    "Your mate's a mess. You're the cleanup crew. Bloody hero.",
+    "Babysitting a grown adult: the job nobody applied for, and you got it anyway.",
+    "Keep one eye on them and one eye on your own drink. Yes, you need two eyes for this.",
+    "They'll thank you tomorrow. Actually they won't remember. But I will."],
+  lockGeneric:["Put. The. Phone. Down. Damn it.",
+    "Your thumbs are drunk. Your thumbs don't get a vote.",
+    "Nothing good has ever been sent after 1 AM. Nothing. Look it up.",
+    "Absolutely not. Next question.",
+    "Do you really want to explain this tomorrow? To a lawyer? Oh wait."],
+  lockPerson:["Your ex blocked you for a reason, champ.",
+    "'u up?' is not a love language.",
+    "Sure, text them. And while you're at it, set your dignity on fire.",
+    "They're not thinking about you. They're asleep. Like a normal person.",
+    "Why did the drunk text cross the road? It didn't. You put it in the vault. Good human.",
+    "This message has a 0% chance of going well. I've run the numbers. All of them."],
+  lockAct:{
+    'Online shopping':["You do not need a karaoke machine at 2 AM. Nobody does.","Your cart is a crime scene. Step away from the 'Buy now' button."],
+    'Posting on social media':["The internet never forgets. Neither does your boss.","That selfie is blurry and so are you. Bin it."],
+    'Work emails / messages':["'Per my last email' energy is not for tonight.","Replying to the senior partner drunk? Bold career move. Hell no."],
+    'Booking flights / trips':["Goa will still be there tomorrow. Your bank balance might not.","Drunk-you is not a travel agent. Drunk-you can barely find the loo."],
+    'Ordering more food at 3am':["That's your fourth order. Your stomach has unionised.","The delivery guy knows your name now. That's not a flex."],
+    'Quitting my job':["Write the resignation in the vault. Read it sober. Laugh. Go to work.","You can't afford dramatic exits on beer money, mate."],
+    'Gambling / betting apps':["The house always wins. You are not the house. You can barely stand.","Your lucky streak is the drinks talking. They lie."]
+  },
+  fail:["Wrong. Your brain is buffering. 🐢","Swing and a miss, champ. ⚾","That's a no from me, dawg. 🙅","Did you just try that with your elbow? 💀","Close. Like, not even close. 🤦"],
+  pass:["Fine. Your brain works. Doesn't mean it's a good idea, genius. Your call. 🤷","Impressive. Still a terrible idea, but impressive. 🧠","You passed! The message is still stupid though. 😇"]
+};
+/* ---------- mascot moods ---------- */
+const MOODS=[
+  {k:0,name:'Stone-cold sober',lines:["Sober as a judge. Boring, but legal.","Fresh as a daisy. A slightly judgy daisy."],eye:'dot',mouth:'smile',blush:0,tilt:0},
+  {k:1,name:'Warming up',lines:["Ooh, someone's fun tonight.","The first one always hits different. Like a dad joke."],eye:'dot',mouth:'grin',blush:1,tilt:0},
+  {k:2,name:'Buzzed',lines:["Peak charm. Lock it in right here.","You're hilarious right now. Mostly to yourself."],eye:'happy',mouth:'grin',blush:2,tilt:1},
+  {k:3,name:'Wobbly',lines:["You're one drink away from texting someone. I can feel it.","Walking in a straight line is now a team sport."],eye:'wonky',mouth:'wavy',blush:2,tilt:2},
+  {k:4,name:'Bloody legless',lines:["Your liver is writing its memoir. Chapter 1: 'Why?'","You've hit the limit and kept going. Absolute madlad. Water. Now."],eye:'x',mouth:'wavy',blush:3,tilt:3}
+];
+function moodLevel(){ const d=S.night.drinks, L=parseInt(S.cfg.limit)||4; if(d<=0)return 0; const r=d/L; if(r<.5)return 1; if(r<.85)return 2; if(r<=1)return 3; return 4; }
+function mugSVG(m){
+  const ink='#14110d';
+  const eyes={dot:'<circle cx="38" cy="58" r="6" fill="'+ink+'"/><circle cx="62" cy="58" r="6" fill="'+ink+'"/>',
+    happy:'<path d="M31 60q7-9 14 0M55 60q7-9 14 0" stroke="'+ink+'" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    wonky:'<circle cx="38" cy="56" r="7" fill="'+ink+'"/><circle cx="63" cy="61" r="4" fill="'+ink+'"/>',
+    x:'<path d="M32 52l12 12M44 52L32 64M56 52l12 12M68 52L56 64" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>'}[m.eye];
+  const mouth={smile:'<path d="M40 74q10 8 20 0" stroke="'+ink+'" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    grin:'<path d="M37 72q13 16 26 0z" fill="'+ink+'"/>',
+    wavy:'<path d="M36 76q4-5 8 0t8 0t8 0t8 0" stroke="'+ink+'" stroke-width="5" fill="none" stroke-linecap="round"/>'}[m.mouth];
+  const blush=m.blush?'<ellipse cx="30" cy="70" rx="6" ry="4" fill="#ff785a" opacity="'+(.3+m.blush*.2)+'"/><ellipse cx="70" cy="70" rx="6" ry="4" fill="#ff785a" opacity="'+(.3+m.blush*.2)+'"/>':'';
+  const bubbles=m.k>=3?'<circle cx="90" cy="18" r="5" fill="#fbf3e6" opacity=".7"/><circle cx="98" cy="8" r="3" fill="#fbf3e6" opacity=".5"/>':'';
+  return '<svg viewBox="0 0 110 110" style="transform:rotate('+(m.tilt*4)+'deg)"><rect x="78" y="42" width="22" height="38" rx="10" fill="none" stroke="#f5a524" stroke-width="8"/><rect x="16" y="30" width="66" height="72" rx="10" fill="#f5a524"/><circle cx="24" cy="30" r="11" fill="#fbf3e6"/><circle cx="40" cy="25" r="13" fill="#fbf3e6"/><circle cx="58" cy="27" r="12" fill="#fbf3e6"/><circle cx="74" cy="31" r="9" fill="#fbf3e6"/><rect x="14" y="28" width="70" height="8" fill="#fbf3e6"/>'+eyes+mouth+blush+bubbles+'</svg>';
+}
+function renderMascot(el){ const lv=moodLevel(); const m=MOODS[lv]; S.night.peak=Math.max(S.night.peak||0,lv);
+  let line=pick(m.lines); if(S.night.drinks-S.night.water>=2) line+=' Also you owe me '+(S.night.drinks-S.night.water)+' glasses of water.';
+  el.innerHTML=mugSVG(m)+'<div><div class="mood">Mood: '+m.name+'</div><div class="say">'+esc(line)+'</div></div>'; el.classList.toggle('wobble',lv>=3); }
+
+/* ---------- badges ---------- */
+const BADGES=[
+  {id:'setup',i:'🧠',n:'Sober Genius',d:'Did the setup before going out. Planning ahead? Who even are you?'},
+  {id:'water1',i:'💧',n:'Hydro Homie',d:'Logged your first water. Baby steps.'},
+  {id:'hydrohero',i:'🌊',n:'Hydration Hero',d:'3+ drinks and kept water level with them. Your kidneys salute you.'},
+  {id:'snack',i:'🍟',n:'Snack Attack',d:'Ate actual food. Chips count. Barely.'},
+  {id:'vault',i:'🔐',n:'Vault Keeper',d:'Put a message in the vault instead of sending it. Character development.'},
+  {id:'exorcist',i:'🧿',n:'Ex-orcist',d:'Opened a lock and walked away. The demon has been banished.'},
+  {id:'brain',i:'🎯',n:'Big Brain Energy',d:'Passed a "prove you\'re sober" challenge. Still a bad idea though.'},
+  {id:'flunk',i:'🐢',n:'Turtle Fingers',d:'Failed a sober challenge. The app has spoken.'},
+  {id:'limit',i:'🫡',n:'Man of His Word',d:'Stayed within the limit sober-you set. Rare. Majestic.'},
+  {id:'home',i:'🏠',n:'Homing Pigeon',d:'Told the squad you got home safe.'},
+  {id:'pumpkin',i:'🎃',n:'Cinderella',d:'Home safe before midnight. Absolute grandpa behaviour. Respect.'},
+  {id:'shepherd',i:'🐑',n:'Good Shepherd',d:'Everyone on the roll call got home. Nobody left behind.'},
+  {id:'adult',i:'🫂',n:'Designated Adult',d:'Logged 5+ things in the mate log. You deserve a medal. Here, have this one.'},
+  {id:'legless',i:'🌀',n:'Bloody Legless',d:'Hit the top of the drunk-o-meter. Not a flex. Well, a little bit.'},
+  {id:'reporter',i:'📰',n:'Investigative Journalist',d:'Read your morning-after report. Brave.'}
+];
+S.badges=S.badges||{};
+function award(id){ if(S.badges[id])return; const b=BADGES.find(x=>x.id===id); if(!b)return; S.badges[id]=Date.now(); S.night.newBadges=(S.night.newBadges||[]).concat(id); save();
+  badgeQ.push(b); if(!$('#badgePop').classList.contains('on'))showBadge(); }
+const badgeQ=[];
+function showBadge(){ const b=badgeQ.shift(); if(!b){$('#badgePop').classList.remove('on');return} $('#bpIcon').textContent=b.i; $('#bpName').textContent=b.n; $('#bpDesc').textContent=b.d; $('#badgePop').classList.add('on'); buzz(120); }
+function renderBadges(){ $('#badgeGrid').innerHTML=BADGES.map(b=>{const got=S.badges[b.id]; return '<div class="badge'+(got?'':' locked')+'"><div class="bi">'+b.i+'</div><b>'+(got?b.n:'???')+'</b><small>'+(got?esc(b.d):'Locked. Keep partying responsibly.')+'</small></div>'}).join(''); }
+function checkNightBadges(){ const n=S.night; if(n.water>=1)award('water1'); if(n.food>=1)award('snack'); if(n.drinks>=3&&n.water>=n.drinks)award('hydrohero'); if(moodLevel()===4)award('legless'); }
+
+/* ---------- render ---------- */
+function render(id){
+  if(!id||id==='s-home') renderHome();
+  if(id==='s-home-route') renderGetHome();
+  if(id==='s-pace') renderPace();
+  if(id==='s-locks') renderLocks();
+  if(id==='s-squad') renderSquad();
+  if(id==='s-danger') renderDanger();
+  if(id==='s-mate') renderMate();
+  if(id==='s-setup') renderSetup();
+  if(id==='s-badges') renderBadges();
+  if(id==='s-report') renderReport();
+}
+function renderHome(){
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+  $('#homeMe').style.display=mateMode()?'none':''; $('#homeMate').style.display=mateMode()?'':'none';
+  $('#quip').textContent=pick(mateMode()?Q.mate:Q.home);
+  $('#paceMini').textContent=S.night.drinks+' drinks · '+S.night.water+' water';
+  $('#badgeMini').textContent=Object.keys(S.badges).length+' / '+BADGES.length+' earned';
+  $('#mascotHome').style.display=mateMode()?'none':''; if(!mateMode())renderMascot($('#mascotHome'));
+  $('#mateNameBig').textContent=S.cfg.mateName||'your mate';
+  $('#mateSince').textContent=S.mate.since?('Since '+hm(S.mate.since)):'';
+  lastCall();
+}
+function lastCall(){
+  const b=$('#lastCallBanner'); const lc=S.cfg.lastCall; if(!lc){b.classList.remove('on');return}
+  const [h,m]=lc.split(':').map(Number); const n=now(); const t=new Date(n); t.setHours(h,m,0,0);
+  // treat early-morning last calls (e.g., 01:30) as "tonight"
+  if(t-n< -12*3600e3) t.setDate(t.getDate()+1); if(t-n> 12*3600e3) t.setDate(t.getDate()-1);
+  const mins=Math.round((t-n)/60000);
+  if(mins<=0){b.innerHTML='🔔 Last call was '+lc+'. Sober-you says: home time. Cinderella\'s carriage is a cab now. <u data-go="home">Get me home →</u>';b.classList.add('on')}
+  else if(mins<=45){b.textContent='⏳ Last call in '+mins+' min ('+lc+'). Make it count. Or make it a water, you absolute angel.';b.classList.add('on')}
+  else b.classList.remove('on');
+}
+$$('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode; if(S.mode==='mate'&&!S.mate.since)S.mate.since=Date.now(); save(); renderHome(); buzz()});
+
+/* ---------- get home ---------- */
+function renderGetHome(){
+  const mate=mateMode(); const addr=(mate?S.cfg.mateHome:S.cfg.home)||'';
+  $('#homeTitle').textContent= mate? ('Get '+(S.cfg.mateName||'them')+' home 🚕') : 'Get me home 🏠';
+  $('#homeSub').textContent= mate? 'Put them in a cab, share the number, check they arrive.' : pick(['Legend move. Bed is undefeated.','The bravest thing you can do tonight: leave.','Home: free water, no queue, no judgement. Except from the cat.','Leaving the party early? Never heard of her. Do it anyway.','Why did the drunk go home? Because Alebuddy told him to. Good lad.']);
+  $('#addrLabel').textContent= mate? 'Their home:' : 'Home is:';
+  $('#homeAddrBig').textContent= addr || (mate?'Not set. Add it in ⚙️ (or ask them)':'Not set. Ask sober-you to fill it in ⚙️');
+  const enc=encodeURIComponent(addr);
+  $('#rideUber').href= addr? 'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]='+enc : 'https://m.uber.com/ul/?action=setPickup&pickup=my_location';
+  $('#rideOla').href='intent://#Intent;package=com.olacabs.customer;S.browser_fallback_url=https%3A%2F%2Fbook.olacabs.com%2F;end';
+  $('#rideNY').href='intent://#Intent;package=in.juspay.nammayatri;S.browser_fallback_url=https%3A%2F%2Fnammayatri.in%2F;end';
+  $('#rideRapido').href='intent://#Intent;package=com.rapido.passenger;S.browser_fallback_url=https%3A%2F%2Fwww.rapido.bike%2F;end';
+  $('#rideMaps').href= 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+enc;
+  const people= mate? (S.cfg.mateECPhone?[{name:S.cfg.mateECName||'Their emergency contact',phone:S.cfg.mateECPhone}]:[]).concat(S.cfg.contacts) : S.cfg.contacts;
+  $('#callList').innerHTML= people.length? people.map(c=>'<a class="btn ghost small" href="tel:'+esc(c.phone)+'">📞 Call '+esc(c.name||c.phone)+'</a>').join('') : '<p class="muted">No trusted people yet. Add some in ⚙️</p>';
+  $('#homeSafeBtn').textContent= mate? '✅ They got home. Tell the squad' : "✅ I'm home safe! Tell everyone";
+}
+['#rideOla','#rideNY','#rideRapido'].forEach(s=>$(s).addEventListener('click',()=>{const a=mateMode()?S.cfg.mateHome:S.cfg.home; if(a&&copy(a))toast('📋 Address copied. Paste it as the drop.')}));
+$('#cabShare').onclick=async()=>{
+  toast('📍 Getting your location…'); const c=await getLoc(); const cab=$('#cabNo').value.trim();
+  const who= mateMode()? (S.cfg.mateName||'My mate') : 'I';
+  let t= (mateMode()? who+" is in a cab heading home" : "I'm in a cab heading home")+' 🚕';
+  if(cab) t+='\nCab: '+cab; if(c) t+='\nPicked up near: '+mapsLink(c); t+='\nIf I don\'t text in 45 min, send a search party (or just call). Sent from Alebuddy 🍺';
+  const ph= S.cfg.contacts[0]&&S.cfg.contacts[0].phone; wa(t, mateMode()?null:ph);
+};
+$('#homeSafeBtn').onclick=()=>{ const t= mateMode()? '✅ '+(S.cfg.mateName||'Our mate')+' is home safe. Delivered like a parcel. Slightly damaged, but delivered 📦🫡' : "✅ "+me()+" is home safe! Water drunk, phone charging, dignity mostly intact 🏠🍺"; award('home'); if(new Date().getHours()>=18) award('pumpkin'); wa(t); };
+
+/* ---------- pace ---------- */
+function renderPace(){
+  const n=S.night, lim=parseInt(S.cfg.limit)||0; renderMascot($('#mascotPace'));
+  $('#nDrinks').textContent=n.drinks; $('#nWater').textContent=n.water; $('#nFood').textContent=n.food;
+  $('#limitTxt').textContent= lim? ('Limit: '+lim+' (set by sober-you)') : 'No limit set ⚙️';
+  const pct= lim? Math.min(100,n.drinks/lim*100) : Math.min(100,n.drinks*12);
+  const bar=$('#drinkBar'); bar.style.width=pct+'%'; bar.className= (lim&&n.drinks>=lim)?'bad':(lim&&n.drinks>=lim-1)?'warn':'';
+  let q;
+  const P={ok:["Pacing like a pro. 🏅","Steady. Classy. Hydrated-ish.","What's a beer's favourite pace? A steady 'pour' one. Sorry. Keep going."],
+    water:["Water deficit detected. Glass of water. Now. I'll wait.","Drink:water ratio is giving 'regret'. Fix it, you muppet.","Your future headache sent me. It's furious. Water, please.","H2-Oh-no. Drink some water."],
+    near:["One more and you hit the limit sober-you set. Choose wisely, young padawan.","Almost at the line. Maybe switch to a mocktail? I won't tell anyone."],
+    over:["Over the limit sober-you set. Sober-you is disappointed but not surprised.","Limit smashed. Water, food, and slowly towards home. Slowly.","Plot twist: the next drink is a water. Damn right it is."]};
+  if(lim&&n.drinks>lim) q=pick(P.over); else if(lim&&n.drinks===lim) q="That's the limit. You did it. Now: water, food, home. 🏁";
+  else if(lim&&n.drinks===lim-1) q=pick(P.near); else if(n.drinks-n.water>=2) q=pick(P.water); else q=pick(P.ok);
+  if(n.drinks>=3&&n.food===0) q+=' Also: eat something. Chips count. Barely.';
+  $('#paceQuip').textContent=q;
+  $('#paceLog').innerHTML= n.log.slice(-8).reverse().map(l=>'<div>'+hm(l.t)+' · '+esc(l.w)+'</div>').join('');
+}
+$$('[data-c]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.c, d=+b.dataset.d; if(!S.night.started)S.night.started=Date.now();
+  S.night[k]=Math.max(0,S.night[k]+d);
+  if(d>0){ S.night.log.push({t:Date.now(),w:{drinks:'🍺 Drink',water:'💧 Water',food:'🍟 Food'}[k]+' #'+S.night[k]}); buzz(30);
+    if(k==='drinks'){ const lim=parseInt(S.cfg.limit)||0; if(lim&&S.night[k]===lim+1){buzz(300)} if(S.night.drinks-S.night.water>=2) remind(101,15,'💧 Alebuddy','Water break. One glass. You know the deal.'); }
+  }
+  checkNightBadges(); save(); renderPace();
+});
+$$('[data-remind]').forEach(b=>b.onclick=()=>remind(102,+b.dataset.remind,'💧 Alebuddy','Water o\'clock. Glass of water, then carry on, legend.'));
+$('#resetNight').onclick=()=>{ if(confirm('Wipe last night and start fresh?')){S.night=JSON.parse(JSON.stringify(DEF.night));S.vaultNight=0;save();renderReport();toast('Fresh night. Fresh liver. (Not really.)')} };
+
+/* ---------- locks ---------- */
+let pauseInt=null, pauseTarget='';
+function renderLocks(){
+  const items=[...S.cfg.lockedPeople.filter(Boolean).map(p=>({k:'p',l:p,e:'📵',s:'Texting / calling'})), ...S.cfg.lockedActs.map(a=>({k:'a',l:a,e:'⛔',s:'Locked tonight'}))];
+  $('#lockList').innerHTML= items.length? items.map(i=>'<button class="tile" data-lock="'+esc(i.l)+'" data-lk="'+i.k+'"><span class="em">'+i.e+'</span><div>'+esc(i.l)+'<small>'+i.s+'</small></div></button>').join('') : '<p class="muted">Nothing locked. Bold. Add some in ⚙️</p>';
+  $$('[data-lock]').forEach(b=>b.onclick=()=>openPause(b.dataset.lock,b.dataset.lk));
+  $('#vaultList').innerHTML= S.vault.length? S.vault.slice().reverse().map((v,i)=>{const idx=S.vault.length-1-i; return '<div class="item"><div class="t"><b>To: '+esc(v.to)+'</b><small>'+new Date(v.t).toLocaleString()+'</small><div style="margin-top:6px;white-space:pre-wrap">'+esc(v.text)+'</div></div><button class="x" data-vdel="'+idx+'">🗑</button></div>'}).join('') : '<p class="muted">Vault is empty. Love that for you.</p>';
+  $$('[data-vdel]').forEach(b=>b.onclick=()=>{S.vault.splice(+b.dataset.vdel,1);save();renderLocks()});
+}
+function openPause(target,kind){
+  pauseTarget=target; go('pause'); buzz(200);
+  $('#pauseTitle').textContent= kind==='p'? ('Texting '+target+'? 🛑') : (target+'? 🛑');
+  const acts=Q.lockAct[target]; $('#pauseQuip').textContent= kind==='p'? pick(Q.lockPerson.concat(Q.lockGeneric)) : pick((acts||[]).concat(Q.lockGeneric));
+  S.night.lockHits=(S.night.lockHits||0)+1; save();
+  $('#vaultText').value=''; $('#gateBox').style.display='none';
+  let left=300; clearInterval(pauseInt);
+  const tick=()=>{ $('#pauseTimer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); if(left--<=0){clearInterval(pauseInt);$('#pauseTimer').textContent='Still want to? Sleep on it 😴'} };
+  tick(); pauseInt=setInterval(tick,1000);
+}
+$('#vaultSave').onclick=()=>{ const t=$('#vaultText').value.trim(); if(!t){toast('Write something first. Or better: don\'t.');return} S.vault.push({to:pauseTarget,text:t,t:Date.now()}); S.night.vaulted=(S.night.vaulted||0)+1; save(); toast('🔐 Vaulted. Future-you just exhaled.'); award('vault'); clearInterval(pauseInt); go('locks'); };
+let gateT=null;
+$('#behaveBtn').onclick=()=>{ clearInterval(pauseInt); clearInterval(gateT); award('exorcist'); toast(pick(['Good choice. Proud of you, you absolute walnut.','Wise. Like an owl. A slightly tipsy owl.','Dignity: preserved. For now.'])); go('locks'); };
+const CHAL=['order','backwards','maths','twister'];
+const WORDS=['HANGOVER','ALEBUDDY','KEBAB','BLOCKED','WATER','REGRET'];
+const TWISTERS=['red lorry yellow lorry','six slippery snails slid slowly seaward','unique new york unique new york','she sells sea shells','irish wristwatch swiss wristwatch'];
+function chalTimer(sec,onOut){ clearInterval(gateT); const el=$('#gateSec'); el.textContent=sec; gateT=setInterval(()=>{ sec--; el.textContent=sec; if(sec<=0){clearInterval(gateT); onOut()} },1000); }
+$('#proveBtn').onclick=()=>{
+  const box=$('#gateBox'); box.style.display=''; const type=pick(CHAL);
+  if(type==='order'){
+    box.innerHTML='<p class="center" style="font-weight:700">Tap 1 → 9 in order. You have <span id="gateSec">8</span>s.</p><div class="gate" id="gate"></div>';
+    let next=1; const nums=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);
+    $('#gate').innerHTML=nums.map(n=>'<button data-g="'+n+'">'+n+'</button>').join('');
+    $$('#gate button').forEach(bt=>bt.onclick=()=>{ if(+bt.dataset.g===next){bt.classList.add('done');next++;buzz(15); if(next>9){clearInterval(gateT);gatePass()}} else {clearInterval(gateT);gateFail()} });
+    chalTimer(8,()=>gateFail('Too slow. Your reflexes are drunk too. 🐢'));
+  } else {
+    let prompt,answer,secs,hint,mode='text';
+    if(type==='backwards'){ const w=pick(WORDS); prompt='Spell it backwards:'; hint=w; answer=w.split('').reverse().join(''); secs=15; }
+    if(type==='maths'){ const x=13+Math.floor(Math.random()*37), y=13+Math.floor(Math.random()*37); prompt='Quick maths:'; hint=x+' + '+y+' = ?'; answer=String(x+y); secs=10; mode='numeric'; }
+    if(type==='twister'){ const t=pick(TWISTERS); prompt='Type this exactly, no typos:'; hint=t; answer=t; secs=20; }
+    box.innerHTML='<p class="center" style="font-weight:700">'+prompt+' (<span id="gateSec">'+secs+'</span>s)</p><div class="big">'+esc(hint)+'</div><input id="chalIn" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="'+mode+'"><button class="btn small" id="chalGo">Submit, confidently</button>';
+    const check=()=>{ clearInterval(gateT); const v=$('#chalIn').value.trim().toLowerCase().replace(/\s+/g,' '); v===answer.toLowerCase()?gatePass():gateFail(); };
+    $('#chalGo').onclick=check; $('#chalIn').onkeydown=e=>{if(e.key==='Enter')check()}; setTimeout(()=>$('#chalIn').focus(),50);
+    chalTimer(secs,()=>gateFail('Time\'s up. Even a sloth would\'ve finished that. 🦥'));
+  }
+  box.scrollIntoView({behavior:'smooth'});
+};
+function gateFail(m){ buzz(300); $('#gateBox').style.display='none'; $('#pauseQuip').textContent=(m||pick(Q.fail))+' Locked for the rest of the timer.'; S.night.flunks=(S.night.flunks||0)+1; save(); award('flunk'); }
+function gatePass(){ $('#gateBox').style.display='none'; $('#pauseQuip').textContent=pick(Q.pass); award('brain'); }
+
+/* ---------- squad ---------- */
+function renderSquad(){
+  const g=S.cfg.group; const og=$('#openGroup'); if(g){og.style.display='';og.href=g}else og.style.display='none';
+  $('#rollList').innerHTML= S.roll.length? S.roll.map((r,i)=>'<div class="item" style="'+(r.home?'border-color:#1f5a3a;background:#123222':'')+'"><button class="pm '+(r.home?'':'minus')+'" style="width:48px;height:48px;font-size:22px;background:'+(r.home?'var(--green)':'')+'" data-roll="'+i+'">'+(r.home?'✓':'')+'</button><div class="t"><b>'+esc(r.name)+'</b><small>'+(r.home?'Home '+hm(r.t):'Still out')+'</small></div><button class="x" data-rdel="'+i+'">✕</button></div>').join('') : '<p class="muted">Add tonight\'s crew below.</p>';
+  $$('[data-roll]').forEach(b=>b.onclick=()=>{const r=S.roll[+b.dataset.roll]; r.home=!r.home; r.t=Date.now(); save(); renderSquad(); buzz(); if(S.roll.length&&S.roll.every(x=>x.home)){toast('🎉 Everyone\'s home. Night = won.');award('shepherd')}});
+  $$('[data-rdel]').forEach(b=>b.onclick=()=>{S.roll.splice(+b.dataset.rdel,1);save();renderSquad()});
+}
+$('#rollAddBtn').onclick=()=>{const v=$('#rollAdd').value.trim(); if(!v)return; S.roll.push({name:v,home:false}); $('#rollAdd').value=''; save(); renderSquad()};
+$$('[data-msg]').forEach(b=>b.onclick=async()=>{
+  const k=b.dataset.msg; let t='';
+  if(k==='home'){ t="✅ "+me()+" is home safe! 🏠 Don't worry about me, worry about my hangover."; award('home'); if(new Date().getHours()>=18) award('pumpkin'); }
+  if(k==='check'||k==='loc'){ toast('📍 Getting your location…'); const c=await getLoc();
+    t= k==='check'? "🙋 Hey, can someone come check on me? Not an emergency, I just need a buddy (and possibly a sandwich)." : "📍 Here's where I am (allegedly):";
+    t+= c? '\n'+mapsLink(c) : '\n(Couldn\'t get GPS, call me)'; }
+  if(k==='leaving') t="🚪 "+me()+" is heading home now. Irish goodbye, but make it responsible. If you don't hear from me in an hour, call me!";
+  if(k==='roll') t="📋 ROLL CALL 📋\nWho's home safe? Reply with 🏠 when you're in. Nobody sleeps till everyone's accounted for 🫡";
+  wa(t);
+});
+$$('[data-remind-home]').forEach(b=>b.onclick=()=>remind(103,+b.dataset.remindHome,'🏠 Alebuddy check-in','Are you home? Tell the squad. Open Alebuddy → Squad → I\'m home safe.'));
+
+/* ---------- danger ---------- */
+const SIGNS=[
+  'Confused, or not making any sense',
+  'Can\'t be woken up, or keeps passing out',
+  'Being sick while drowsy or barely conscious',
+  'Slow breathing (fewer than 8 breaths a minute)',
+  'Irregular breathing (gaps of 10 seconds or more)',
+  'Skin is pale, bluish, cold or clammy',
+  'Fits or seizures',
+  'Very low body temperature (shivering, cold to touch)',
+  'Hit their head or got injured'
+];
+let dangerTicks=new Set();
+function renderDanger(){
+  $('#dangerList').innerHTML=SIGNS.map((s,i)=>'<label class="chk'+(dangerTicks.has(i)?' hit':'')+'"><input type="checkbox" data-sign="'+i+'"'+(dangerTicks.has(i)?' checked':'')+'><span>'+esc(s)+'</span></label>').join('');
+  $$('[data-sign]').forEach(c=>c.onchange=()=>{ const i=+c.dataset.sign; c.checked?dangerTicks.add(i):dangerTicks.delete(i); c.closest('.chk').classList.toggle('hit',c.checked); upd(); if(c.checked)buzz(250); });
+  upd(); function upd(){ $('#dangerAlarm').classList.toggle('on',dangerTicks.size>0) }
+}
+
+/* ---------- mate log ---------- */
+function renderMate(){
+  $('#mateLog').innerHTML= S.mate.log.length? S.mate.log.slice().reverse().map(l=>'<div>'+hm(l.t)+' · '+esc(l.w)+'</div>').join('') : '<div>Nothing logged yet.</div>';
+}
+$$('[data-log]').forEach(b=>b.onclick=()=>{ if(!S.mate.since)S.mate.since=Date.now(); S.mate.log.push({t:Date.now(),w:b.dataset.log}); save(); renderMate(); buzz(); toast('Logged: '+b.dataset.log); if(S.mate.log.filter(l=>!/^Started/.test(l.w)).length>=5)award('adult');
+  if(/asleep/i.test(b.dataset.log)) toast('😴 Logged. Set breathing checks below and keep them on their side.'); });
+$$('[data-check]').forEach(b=>b.onclick=()=>{ remind(104,+b.dataset.check,'🫂 Check on '+(S.cfg.mateName||'your mate'),'Breathing normally? Can you rouse them? Log it in Alebuddy. Any doubt, call 108.',true); S.mate.log.push({t:Date.now(),w:'Started '+b.dataset.check+'-min checks'}); save(); renderMate(); });
+$('#stopChecks').onclick=()=>{cancelRemind(104);toast('Checks stopped')};
+$('#mateShare').onclick=()=>{ const n=S.cfg.mateName||'our mate'; wa('📝 Update on '+n+':\n'+S.mate.log.map(l=>hm(l.t)+' – '+l.w).join('\n')) };
+$('#mateReset').onclick=()=>{ if(confirm('Clear the mate log?')){S.mate={log:[],since:null};save();renderMate()} };
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const c=S.cfg; $('#cfName').value=c.name; $('#cfHome').value=c.home; $('#cfGroup').value=c.group; $('#cfLimit').value=c.limit; $('#cfLastCall').value=c.lastCall;
+  $('#cfLockedPeople').value=c.lockedPeople.join('\n'); $('#cfMateName').value=c.mateName; $('#cfMateHome').value=c.mateHome; $('#cfMateECName').value=c.mateECName; $('#cfMateECPhone').value=c.mateECPhone;
+  drawContacts(); $('#cfLockedActs').innerHTML=ALL_ACTS.map(a=>'<label class="chk" style="font-size:16px"><input type="checkbox" data-act="'+esc(a)+'"'+(c.lockedActs.includes(a)?' checked':'')+' style="accent-color:var(--amber)"><span>'+esc(a)+'</span></label>').join('');
+}
+let tmpContacts=[];
+function drawContacts(){ if(!drawContacts._init){tmpContacts=JSON.parse(JSON.stringify(S.cfg.contacts));} drawContacts._init=true;
+  if(!tmpContacts.length)tmpContacts.push({name:'',phone:''});
+  $('#cfContacts').innerHTML=tmpContacts.map((c,i)=>'<div class="row" style="margin:6px 0"><input data-cn="'+i+'" placeholder="Name" value="'+esc(c.name)+'"><input data-cp="'+i+'" placeholder="Phone" inputmode="tel" value="'+esc(c.phone)+'"><button class="x" data-cdel="'+i+'" style="flex:0 0 40px">✕</button></div>').join('');
+  $$('[data-cn]').forEach(e=>e.oninput=()=>tmpContacts[+e.dataset.cn].name=e.value);
+  $$('[data-cp]').forEach(e=>e.oninput=()=>tmpContacts[+e.dataset.cp].phone=e.value);
+  $$('[data-cdel]').forEach(b=>b.onclick=()=>{tmpContacts.splice(+b.dataset.cdel,1);drawContacts()});
+}
+$('#cfAddContact').onclick=()=>{tmpContacts.push({name:'',phone:''});drawContacts()};
+$('#cfSave').onclick=()=>{
+  const c=S.cfg; c.name=$('#cfName').value.trim(); c.home=$('#cfHome').value.trim(); c.group=$('#cfGroup').value.trim(); c.limit=$('#cfLimit').value; c.lastCall=$('#cfLastCall').value;
+  c.lockedPeople=$('#cfLockedPeople').value.split('\n').map(s=>s.trim()).filter(Boolean); c.lockedActs=$$('[data-act]').filter(x=>x.checked).map(x=>x.dataset.act);
+  c.contacts=tmpContacts.filter(x=>x.phone.trim()).map(x=>({name:x.name.trim(),phone:x.phone.trim()}));
+  c.mateName=$('#cfMateName').value.trim(); c.mateHome=$('#cfMateHome').value.trim(); c.mateECName=$('#cfMateECName').value.trim(); c.mateECPhone=$('#cfMateECPhone').value.trim();
+  save(); drawContacts._init=false; toast('💾 Saved. Sober-you is a genius.'); buzz(); if(c.home||c.contacts.length)award('setup'); setTimeout(()=>go('home-screen'),500);
+};
+
+/* ---------- SOS ---------- */
+$('#sosTop').onclick=()=>{ const cs=S.cfg.contacts; $('#sosContacts').innerHTML=cs.map(c=>'<a class="btn ghost small" href="tel:'+esc(c.phone)+'">📞 '+esc(c.name||c.phone)+'</a>').join(''); $('#sosModal').classList.add('on'); buzz(100) };
+$('#sosClose').onclick=()=>$('#sosModal').classList.remove('on');
+$('#sosModal').onclick=e=>{ if(e.target.id==='sosModal')$('#sosModal').classList.remove('on') };
+
+/* ---------- morning-after report ---------- */
+function verdict(){ const n=S.night, L=parseInt(S.cfg.limit)||0;
+  if(n.drinks===0) return {g:'🤓',t:'Did you even go out? Grade: Library Card.'};
+  if(L&&n.drinks<=L&&n.water>=n.drinks) return {g:'A+',t:'Responsible legend. Your mum would be proud. Don\'t tell her where you were.'};
+  if(L&&n.drinks<=L) return {g:'B',t:'Kept the limit, forgot the water. So close. So thirsty.'};
+  if(!L&&n.water>=n.drinks) return {g:'B+',t:'No limit set, but you hydrated like a houseplant. Respect.'};
+  if(L&&n.drinks<=L+2) return {g:'C−',t:'A bit of a mess, but a lovable mess.'};
+  return {g:'F',t:'F for "Feels like death". Drink water and lie very, very still.'}; }
+function reportStats(){ const n=S.night, L=parseInt(S.cfg.limit)||0; const v=verdict(); const peak=MOODS[n.peak||0].name;
+  const hrs=n.started? ((Date.now()-n.started)/36e5).toFixed(1):'0';
+  const nb=(n.newBadges||[]).map(id=>BADGES.find(b=>b.id===id)).filter(Boolean);
+  return {n,L,v,peak,hrs,nb}; }
+function renderReport(){ const r=reportStats(), n=r.n; award('reporter'); if(r.L&&n.drinks>0&&n.drinks<=r.L)award('limit');
+  const row=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>';
+  $('#reportCard').innerHTML='<div class="row" style="align-items:center"><div class="grade" style="flex:0 0 auto">'+r.v.g+'</div><div style="font-size:18px">'+esc(r.v.t)+'</div></div><hr>'+
+    row('🍺 Drinks', n.drinks+(r.L?' / '+r.L+' limit':''))+row('💧 Water', n.water+(n.drinks?' ('+Math.round(n.water/n.drinks*100)+'% of drinks)':''))+row('🍟 Food', n.food? n.food+' time(s)':'Nothing. Bold.')+
+    row('🥴 Peak mood', r.peak)+row('📵 Lock screens opened', n.lockHits||0)+row('🔐 Texts saved by the vault', n.vaulted||0)+row('🐢 Sober challenges flunked', n.flunks||0)+
+    row('⏱️ Night length', r.hrs+' hrs')+
+    (r.nb.length? '<div style="margin-top:12px"><b>New badges:</b><br>'+r.nb.map(b=>'<span class="pill">'+b.i+' '+esc(b.n)+'</span>').join('')+'</div>' : '')+
+    ((n.vaulted||0)>0? '<p class="muted" style="margin-bottom:0">You have '+n.vaulted+' message(s) in the vault. Read them now, sober, and enjoy the cringe. 🔒</p>':''); }
+$('#reportShare').onclick=()=>{ const r=reportStats(), n=r.n;
+  wa('🌅 ALEBUDDY MORNING-AFTER REPORT 🌅\nGrade: '+r.v.g+' – '+r.v.t+'\n🍺 '+n.drinks+' drinks'+(r.L?' (limit '+r.L+')':'')+' · 💧 '+n.water+' water · 🍟 '+n.food+' food\n🥴 Peak mood: '+r.peak+'\n🔐 Drunk texts stopped: '+(n.vaulted||0)+'\n🐢 Sober tests flunked: '+(n.flunks||0)+(r.nb.length?'\n🏆 Badges: '+r.nb.map(b=>b.i+' '+b.n).join(', '):'')+'\nHow was your night? 😂'); };
+$('#bpOk').onclick=()=>showBadge();
+
+/* ---------- boot ---------- */
+if(!S.cfg.home && !S.cfg.contacts.length){ setTimeout(()=>{ go('setup'); toast('👋 First, a quick sober setup!') },300) }
+render('s-home'); setInterval(lastCall,60000);
+})();
+</script>
+</body>
+</html>

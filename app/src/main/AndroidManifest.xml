@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
+    <intent><action android:name="android.intent.action.DIAL"/></intent>
+    <package android:name="com.whatsapp"/>
+    <package android:name="com.ubercab"/>
+    <package android:name="com.olacabs.customer"/>
+    <package android:name="in.juspay.nammayatri"/>
+    <package android:name="com.rapido.passenger"/>
+  </queries>
+  <application android:label="Alebuddy" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+      android:theme="@style/AppTheme" android:allowBackup="true">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
+        android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <receiver android:name=".ReminderReceiver" android:exported="false"/>
+  </application>
+</manifest>
